@@ -128,6 +128,82 @@
         </div>
     </div>
 
+    <section aria-labelledby="monthly-sales-chart-title" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+                <h2 id="monthly-sales-chart-title" class="text-sm font-bold text-slate-800">Grafik Omzet Penjualan</h2>
+                <p class="mt-1 text-xs text-slate-400">Omzet per bulan selama 6 bulan terakhir</p>
+            </div>
+            <div class="sm:text-right">
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Total 6 Bulan</p>
+                <p class="mt-1 text-lg font-bold text-indigo-700">Rp&nbsp;{{ number_format($salesChartTotal, 0, ',', '.') }}</p>
+            </div>
+        </div>
+
+        @if ($salesChartHasData)
+            <div class="mt-7 grid grid-cols-[3.5rem_minmax(0,1fr)] items-stretch gap-2 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-4">
+                <div aria-hidden="true" class="flex h-56 flex-col justify-between pb-10 text-right text-[9px] text-slate-400 sm:text-[11px]">
+                    <span class="whitespace-nowrap">{{ $salesChartMaxLabel }}</span>
+                    <span class="whitespace-nowrap">{{ $salesChartMidpointLabel }}</span>
+                    <span class="whitespace-nowrap">Rp0</span>
+                </div>
+
+                <div aria-hidden="true" class="relative h-56 min-w-0">
+                    <div class="absolute inset-x-0 top-0 bottom-10 flex flex-col justify-between">
+                        <span class="border-t border-slate-100"></span>
+                        <span class="border-t border-dashed border-slate-200"></span>
+                        <span class="border-t border-slate-200"></span>
+                    </div>
+
+                    <div class="absolute inset-x-0 top-0 bottom-10 grid grid-cols-6 gap-1 sm:gap-3">
+                        @foreach ($salesChart as $bar)
+                            <div class="flex items-end justify-center">
+                                <div
+                                    class="w-4/5 max-w-10 rounded-t-lg bg-indigo-500 transition-colors hover:bg-indigo-600 motion-reduce:transition-none"
+                                    style="height: {{ $bar['height'] }}%"
+                                    title="{{ $bar['month_label'] }}: Rp {{ number_format($bar['amount'], 0, ',', '.') }}"
+                                ></div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <div class="absolute inset-x-0 bottom-0 grid h-10 grid-cols-6 gap-1 sm:gap-3">
+                        @foreach ($salesChart as $bar)
+                            <div class="text-center leading-tight">
+                                <span class="block text-[10px] font-semibold text-slate-600 sm:text-xs">{{ $bar['month'] }}</span>
+                                <span class="block text-[9px] text-slate-400">{{ $bar['year'] }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+
+            <div class="sr-only">
+                <table>
+                    <caption>Rincian omzet penjualan selama 6 bulan terakhir</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Bulan</th>
+                            <th scope="col">Omzet</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($salesChart as $bar)
+                            <tr>
+                                <th scope="row">{{ ucfirst($bar['month_label']) }}</th>
+                                <td>Rp {{ number_format($bar['amount'], 0, ',', '.') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @else
+            <div class="mt-6 flex min-h-40 items-center justify-center rounded-xl bg-slate-50 px-5 py-8 text-center">
+                <p class="text-sm font-medium text-slate-500">Belum ada transaksi penjualan selama 6 bulan terakhir.</p>
+            </div>
+        @endif
+    </section>
+
     {{-- ─── AKSES CEPAT — Pusat Navigasi Modul (Mobile-first Hub) ─── --}}
     {{--
         Ini adalah Grid/Card navigasi utama untuk mobile.

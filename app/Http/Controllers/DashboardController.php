@@ -35,6 +35,61 @@ class DashboardController extends Controller
             ->where('status', '!=', 'canceled')
             ->sum('total_amount');
 
+        // Sales chart for the current month and the previous five months.
+        $chartEnd = now()->endOfMonth();
+        $chartStart = $chartEnd->copy()->startOfMonth()->subMonths(5);
+        $dailySalesTotals = Sale::query()
+            ->whereBetween('sale_date', [$chartStart, $chartEnd])
+            ->selectRaw('DATE(sale_date) as sale_day, SUM(total_amount) as total_amount')
+            ->groupByRaw('DATE(sale_date)')
+            ->pluck('total_amount', 'sale_day');
+
+        $monthlySalesTotals = [];
+        foreach ($dailySalesTotals as $saleDay => $amount) {
+            $month = substr((string) $saleDay, 0, 7);
+            $monthlySalesTotals[$month] = ($monthlySalesTotals[$month] ?? 0) + (float) $amount;
+        }
+
+        $salesChart = collect(range(5, 0))
+            ->map(function (int $monthsAgo) use ($chartEnd, $monthlySalesTotals): array {
+                $date = $chartEnd->copy()->startOfMonth()->subMonths($monthsAgo);
+                $localizedDate = $date->locale((string) config('app.locale'));
+
+                return [
+                    'month' => $localizedDate->translatedFormat('M'),
+                    'year' => $date->format('Y'),
+                    'month_label' => $localizedDate->translatedFormat('F Y'),
+                    'amount' => (float) ($monthlySalesTotals[$date->format('Y-m')] ?? 0),
+                ];
+            })
+            ->all();
+
+        $salesChartMaxAmount = max(array_column($salesChart, 'amount'));
+        $salesChart = array_map(
+            static fn (array $bar): array => [
+                ...$bar,
+                'height' => $salesChartMaxAmount > 0
+                    ? round(($bar['amount'] / $salesChartMaxAmount) * 100, 2)
+                    : 0,
+            ],
+            $salesChart,
+        );
+        $salesChartTotal = array_sum(array_column($salesChart, 'amount'));
+        $salesChartHasData = $monthlySalesTotals !== [];
+        $formatChartAxisAmount = static function (float $amount): string {
+            if ($amount >= 1_000_000) {
+                return 'Rp'.number_format($amount / 1_000_000, 1, ',', '.').' jt';
+            }
+
+            if ($amount >= 1_000) {
+                return 'Rp'.number_format($amount / 1_000, 1, ',', '.').' rb';
+            }
+
+            return 'Rp'.number_format($amount, 0, ',', '.');
+        };
+        $salesChartMaxLabel = $formatChartAxisAmount($salesChartMaxAmount);
+        $salesChartMidpointLabel = $formatChartAxisAmount($salesChartMaxAmount / 2);
+
         // Stock Alerts
         $lowStockProducts = Product::with('category')
             ->whereColumn('stock', '<=', 'min_stock')
@@ -68,6 +123,11 @@ class DashboardController extends Controller
             'todaySalesCount',
             'monthSalesAmount',
             'monthPurchasesAmount',
+            'salesChart',
+            'salesChartTotal',
+            'salesChartHasData',
+            'salesChartMaxLabel',
+            'salesChartMidpointLabel',
             'lowStockProducts',
             'lowStockCount',
             'outOfStockCount',
