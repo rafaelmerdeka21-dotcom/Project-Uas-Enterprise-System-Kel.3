@@ -25,6 +25,7 @@ _ide_helper.php
 # ── ENVIRONMENT & SECRETS (JANGAN PERNAH DI-COMMIT!) ──────
 # File .env mengandung: APP_KEY, DB password, API keys, dll.
 .env
+.env.production
 .env.*
 !.env.example
 
