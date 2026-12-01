@@ -179,9 +179,20 @@
     </div>
 
     <main class="mx-auto w-full max-w-screen-2xl flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:pb-8">
-        <div class="mb-5">
-            <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">@yield('page-title', 'Enterprise Management System')</h1>
-            <p class="mt-1 text-sm text-slate-500">@yield('page-subtitle', 'Sistem Manajemen Terpadu Usaha Dagang')</p>
+        <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">@yield('page-title', 'Enterprise Management System')</h1>
+                <p class="mt-1 text-sm text-slate-500">@yield('page-subtitle', 'Sistem Manajemen Terpadu Usaha Dagang')</p>
+            </div>
+            @if (!request()->routeIs('dashboard') && ($isAdmin || !request()->routeIs('sales.create')))
+                <a href="{{ $isAdmin ? route('dashboard') : route('sales.create') }}"
+                   class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 active:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 motion-reduce:transition-none sm:self-auto">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7 7-7M3 12h18"/>
+                    </svg>
+                    <span>Kembali ke Beranda</span>
+                </a>
+            @endif
         </div>
         @yield('content')
     </main>
