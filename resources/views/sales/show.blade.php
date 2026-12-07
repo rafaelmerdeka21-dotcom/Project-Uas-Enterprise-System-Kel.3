@@ -17,8 +17,9 @@
         </a>
 
         <div class="flex items-center gap-3">
-            <a href="{{ route('sales.create') }}" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition">
-                + Transaksi Baru
+            <a href="{{ route('sales.create') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition">
+                <x-action-icon name="add" class="h-3.5 w-3.5" />
+                Transaksi Baru
             </a>
             <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow-sm transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

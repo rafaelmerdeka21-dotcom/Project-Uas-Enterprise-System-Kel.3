@@ -86,10 +86,9 @@
                         </div>
                         <a href="{{ route('sales.create') }}?quick_product={{ $product->code }}" 
                            class="p-2 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white transition"
+                           aria-label="Tambahkan {{ $product->name }} ke kasir"
                            title="Masukkan ke Kasir">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                            </svg>
+                            <x-action-icon name="add" class="h-5 w-5" />
                         </a>
                     </div>
                 </div>

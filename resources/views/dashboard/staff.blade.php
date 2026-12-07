@@ -13,6 +13,7 @@
             <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Pantau penjualan Anda dan lanjutkan ke kasir atau katalog barang.</p>
         </div>
         <a href="{{ route('sales.create') }}" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-ems-orange px-4 text-sm font-semibold text-white transition-colors hover:bg-orange-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-ink motion-reduce:transition-none">
+            <x-action-icon name="add" class="mr-2" />
             Mulai transaksi
         </a>
     </section>
@@ -95,7 +96,7 @@
                 <span class="block text-base font-semibold">Kasir</span>
                 <span class="mt-1 block text-sm text-white/75">Buat transaksi penjualan baru</span>
             </span>
-            <span aria-hidden="true" class="text-2xl">+</span>
+            <x-action-icon name="add" class="h-6 w-6" />
         </a>
         <a href="{{ route('products.catalog') }}" class="flex min-h-20 items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-4 text-ems-forest transition-colors hover:bg-ems-sage focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-orange motion-reduce:transition-none">
             <span>

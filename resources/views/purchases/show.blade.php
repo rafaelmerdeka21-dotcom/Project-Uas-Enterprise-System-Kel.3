@@ -47,7 +47,8 @@
                     <option value="received" {{ $purchase->status === 'received' ? 'selected' : '' }}>Diterima (Received)</option>
                     <option value="canceled" {{ $purchase->status === 'canceled' ? 'selected' : '' }}>Dibatalkan (Canceled)</option>
                 </select>
-                <button type="submit" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition shadow-sm">
+                <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition shadow-sm">
+                    <x-action-icon name="edit" class="h-3.5 w-3.5" />
                     Simpan Perubahan
                 </button>
             </form>

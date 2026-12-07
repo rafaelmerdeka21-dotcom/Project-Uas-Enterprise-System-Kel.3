@@ -83,7 +83,8 @@
                 <button type="submit" 
                         :disabled="!selectedProductId || physicalStock === currentSystemStock"
                         :class="!selectedProductId || physicalStock === currentSystemStock ? 'opacity-50 cursor-not-allowed bg-slate-400' : 'bg-indigo-600 hover:bg-indigo-700'"
-                        class="px-5 py-2.5 text-white text-sm font-semibold rounded-lg shadow-sm transition">
+                        class="inline-flex items-center gap-2 px-5 py-2.5 text-white text-sm font-semibold rounded-lg shadow-sm transition">
+                    <x-action-icon name="add" />
                     Simpan Penyesuaian Stok
                 </button>
             </div>

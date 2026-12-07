@@ -14,6 +14,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('sales.create') }}" class="inline-flex min-h-11 items-center rounded-lg bg-ems-orange px-4 text-sm font-semibold text-white transition-colors hover:bg-orange-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none">
+                <x-action-icon name="add" class="mr-2" />
                 Buka kasir
             </a>
             <a href="{{ route('reports.index') }}" class="inline-flex min-h-11 items-center rounded-lg border border-white/30 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none">

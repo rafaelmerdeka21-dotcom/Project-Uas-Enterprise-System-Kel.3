@@ -33,9 +33,7 @@
         </form>
 
         <a href="{{ route('users.create') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm transition whitespace-nowrap">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-            </svg>
+            <x-action-icon name="add" />
             <span>Tambah Pengguna</span>
         </a>
     </div>
@@ -79,7 +77,8 @@
                                 </span>
                             </td>
                             <td class="py-3.5 px-4 text-right space-x-2 whitespace-nowrap">
-                                <a href="{{ route('users.edit', $user) }}" class="inline-flex items-center text-xs font-medium text-indigo-600 hover:text-indigo-800">
+                                <a href="{{ route('users.edit', $user) }}" class="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                                    <x-action-icon name="edit" class="h-3.5 w-3.5" />
                                     Edit
                                 </a>
                                 @if($user->id !== auth()->id())
@@ -87,7 +86,8 @@
                                     <form action="{{ route('users.destroy', $user) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun pengguna ini?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="text-xs font-medium text-rose-600 hover:text-rose-800">
+                                        <button type="submit" class="inline-flex items-center gap-1 text-xs font-medium text-rose-600 hover:text-rose-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600">
+                                            <x-action-icon name="delete" class="h-3.5 w-3.5" />
                                             Hapus
                                         </button>
                                     </form>

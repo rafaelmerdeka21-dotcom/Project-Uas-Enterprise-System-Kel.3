@@ -41,9 +41,12 @@
         <!-- Product Grid -->
         <div class="flex-1 overflow-y-auto p-4 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
             <template x-for="product in filteredProducts" :key="product.id">
-                <div @click="addToCart(product)"
-                     :class="product.stock <= 0 ? 'opacity-60 cursor-not-allowed bg-slate-50' : 'cursor-pointer hover:border-indigo-400 hover:shadow-md bg-white'"
-                     class="border border-slate-200 rounded-xl p-3 flex flex-col justify-between transition group relative">
+                <button type="button"
+                        @click="addToCart(product)"
+                        :disabled="product.stock <= 0"
+                        :aria-label="'Tambahkan ' + product.name + ' ke keranjang'"
+                        :class="product.stock <= 0 ? 'opacity-60 cursor-not-allowed bg-slate-50' : 'cursor-pointer hover:border-indigo-400 hover:shadow-md bg-white'"
+                        class="w-full border border-slate-200 rounded-xl p-3 text-left flex flex-col justify-between transition group relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed">
                     
                     <!-- Stock Badge -->
                     <div class="flex items-center justify-between text-[11px] mb-2">
@@ -71,7 +74,10 @@
                             Rp <span x-text="formatRupiah(product.selling_price)"></span>
                         </p>
                     </div>
-                </div>
+                    <span class="mt-4 inline-flex h-11 w-11 items-center justify-center self-end rounded-lg bg-indigo-50 text-indigo-600 transition-colors group-hover:bg-indigo-600 group-hover:text-white">
+                        <x-action-icon name="add" class="h-5 w-5" />
+                    </span>
+                </button>
             </template>
         </div>
 
@@ -134,19 +140,22 @@
 
                         <!-- Quantity Stepper -->
                         <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-0.5">
-                            <button type="button" @click="decreaseQty(index)" class="w-6 h-6 flex items-center justify-center text-slate-600 hover:bg-slate-100 rounded text-xs font-bold">-</button>
+                            <button type="button" @click="decreaseQty(index)" :aria-label="'Kurangi jumlah ' + item.name" class="min-h-11 min-w-11 flex items-center justify-center text-slate-600 hover:bg-slate-100 rounded text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">-</button>
                             <span class="w-8 text-center font-bold text-xs font-mono" x-text="item.qty"></span>
-                            <button type="button" @click="increaseQty(index)" class="w-6 h-6 flex items-center justify-center text-slate-600 hover:bg-slate-100 rounded text-xs font-bold">+</button>
+                            <button type="button" @click="increaseQty(index)" :aria-label="'Tambah jumlah ' + item.name" class="min-h-11 min-w-11 flex items-center justify-center text-indigo-600 hover:bg-indigo-50 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">
+                                <x-action-icon name="add" class="h-4 w-4" />
+                            </button>
                         </div>
 
                         <div class="text-right font-mono font-bold text-slate-800 min-w-[70px]">
                             Rp <span x-text="formatRupiah(item.qty * item.selling_price)"></span>
                         </div>
 
-                        <button type="button" @click="removeFromCart(index)" class="text-slate-400 hover:text-rose-600 p-1">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                            </svg>
+                        <button type="button"
+                                @click="removeFromCart(index)"
+                                :aria-label="'Hapus ' + item.name + ' dari keranjang'"
+                                class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-600">
+                            <x-action-icon name="delete" class="h-4 w-4" />
                         </button>
                     </div>
                 </template>
