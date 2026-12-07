@@ -38,8 +38,8 @@ class DashboardSalesChartTest extends TestCase
             })
             ->assertViewHas('salesChartTotal', 60_000.0)
             ->assertViewHas('salesChartHasData', true)
-            ->assertSeeText('Grafik Omzet Penjualan')
-            ->assertSeeText('Total 6 Bulan');
+            ->assertSeeText('Tren penjualan')
+            ->assertSeeText('Total periode');
     }
 
     public function test_dashboard_shows_an_empty_state_when_the_period_has_no_sales(): void
@@ -58,7 +58,34 @@ class DashboardSalesChartTest extends TestCase
                 return count($chart) === 6
                     && array_sum(array_column($chart, 'amount')) === 0.0;
             })
-            ->assertSeeText('Belum ada transaksi penjualan selama 6 bulan terakhir.');
+            ->assertSeeText('Belum ada transaksi penjualan selama enam bulan terakhir.');
+    }
+
+    public function test_staff_dashboard_only_uses_the_authenticated_staff_sales(): void
+    {
+        $this->freezeTime();
+        $today = now()->startOfDay();
+        $staff = User::factory()->create([
+            'role' => 'staff',
+            'status' => 'active',
+        ]);
+        $otherStaff = User::factory()->create([
+            'role' => 'staff',
+            'status' => 'active',
+        ]);
+
+        $staffSale = $this->createSale($staff, $today->copy()->setTime(9, 0), 15_000, 'INV-STAFF-001');
+        $this->createSale($otherStaff, $today->copy()->setTime(10, 0), 50_000, 'INV-OTHER-001');
+
+        $response = $this->actingAs($staff)->get(route('dashboard'));
+
+        $response->assertOk()
+            ->assertViewIs('dashboard.staff')
+            ->assertViewHas('todaySalesAmount', fn ($amount): bool => (float) $amount === 15_000.0)
+            ->assertViewHas('todaySalesCount', 1)
+            ->assertViewHas('recentSales', fn ($sales): bool => $sales->count() === 1 && $sales->first()->is($staffSale))
+            ->assertSee('INV-STAFF-001', false)
+            ->assertDontSee('INV-OTHER-001', false);
     }
 
     private function createSale(User $user, Carbon $saleDate, int $amount, string $invoiceNumber): Sale

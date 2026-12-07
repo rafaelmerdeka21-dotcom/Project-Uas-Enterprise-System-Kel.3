@@ -17,9 +17,7 @@ class AuthController extends Controller
     public function showLogin(): View|RedirectResponse
     {
         if (Auth::check()) {
-            return Auth::user()->isAdmin()
-                ? redirect()->route('dashboard')
-                : redirect()->route('sales.create');
+            return redirect()->route('dashboard');
         }
 
         return view('auth.login');
@@ -34,13 +32,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        $user = Auth::user();
-
-        if ($user->isAdmin()) {
-            return redirect()->intended(route('dashboard'));
-        }
-
-        return redirect()->intended(route('sales.create'));
+        return redirect()->intended(route('dashboard'));
     }
 
     /**

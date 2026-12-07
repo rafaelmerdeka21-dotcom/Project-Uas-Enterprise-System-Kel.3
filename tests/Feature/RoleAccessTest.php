@@ -25,8 +25,6 @@ class RoleAccessTest extends TestCase
             'status' => 'active',
         ]);
 
-        // Staff attempts to access admin modules
-        $this->actingAs($staff)->get('/dashboard')->assertStatus(403);
         $this->actingAs($staff)->get('/categories')->assertStatus(403);
         $this->actingAs($staff)->get('/products')->assertStatus(403);
         $this->actingAs($staff)->get('/suppliers')->assertStatus(403);
@@ -68,7 +66,7 @@ class RoleAccessTest extends TestCase
         $this->actingAs($admin)->get('/users')->assertStatus(200);
     }
 
-    public function test_admin_dashboard_has_five_primary_tabs_and_shortcuts_to_all_modules(): void
+    public function test_admin_navigation_exposes_all_admin_modules(): void
     {
         $admin = User::factory()->create([
             'role' => 'admin',
@@ -78,31 +76,30 @@ class RoleAccessTest extends TestCase
         $response = $this->actingAs($admin)->get('/dashboard');
 
         $response->assertOk()
-            ->assertSee('Akses Cepat Semua Modul')
+            ->assertSee('Dashboard')
+            ->assertSee('Mutasi Stok')
             ->assertSee(route('categories.index'), false)
             ->assertSee(route('suppliers.index'), false)
             ->assertSee(route('customers.index'), false)
             ->assertSee(route('purchases.index'), false)
             ->assertSee(route('stock-movements.index'), false)
             ->assertSee(route('users.index'), false);
-
-        $this->assertSame(5, substr_count($response->getContent(), 'class="tab-item '));
     }
 
-    public function test_staff_navigation_only_shows_relevant_modules(): void
+    public function test_staff_dashboard_navigation_only_shows_relevant_modules(): void
     {
         $staff = User::factory()->create([
             'role' => 'staff',
             'status' => 'active',
         ]);
 
-        $response = $this->actingAs($staff)->get('/sales/create');
+        $response = $this->actingAs($staff)->get('/dashboard');
 
         $response->assertOk()
-            ->assertSee('Riwayat')
-            ->assertSee('Katalog')
+            ->assertSee('Aktivitas Kasir')
+            ->assertSee(route('sales.create'), false)
+            ->assertSee(route('sales.index'), false)
+            ->assertSee(route('products.catalog'), false)
             ->assertDontSee('Laporan');
-
-        $this->assertSame(3, substr_count($response->getContent(), 'class="tab-item '));
     }
 }

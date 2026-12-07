@@ -9,6 +9,7 @@ use App\Models\Purchase;
 use App\Models\Sale;
 use App\Models\SaleDetail;
 use App\Models\Supplier;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -16,6 +17,12 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
+        $user = auth()->user();
+
+        if ($user->isStaff()) {
+            return $this->staffDashboard($user);
+        }
+
         $today = now()->format('Y-m-d');
         $startOfMonth = now()->startOfMonth()->format('Y-m-d H:i:s');
         $endOfMonth = now()->endOfMonth()->format('Y-m-d H:i:s');
@@ -133,6 +140,42 @@ class DashboardController extends Controller
             'outOfStockCount',
             'recentSales',
             'topProducts'
+        ));
+    }
+
+    private function staffDashboard(User $user): View
+    {
+        $todaySales = $user->sales()->whereDate('sale_date', now()->toDateString());
+        $monthSales = $user->sales()->whereBetween('sale_date', [
+            now()->startOfMonth()->startOfDay(),
+            now()->endOfMonth()->endOfDay(),
+        ]);
+
+        $todaySalesAmount = (clone $todaySales)->sum('total_amount');
+        $todaySalesCount = $todaySales->count();
+        $monthSalesAmount = (clone $monthSales)->sum('total_amount');
+        $monthSalesCount = $monthSales->count();
+        $recentSales = $user->sales()
+            ->with('customer')
+            ->latest('sale_date')
+            ->take(5)
+            ->get();
+
+        $totalProducts = Product::count();
+        $lowStockCount = Product::whereColumn('stock', '<=', 'min_stock')
+            ->where('stock', '>', 0)
+            ->count();
+        $outOfStockCount = Product::where('stock', '<=', 0)->count();
+
+        return view('dashboard.staff', compact(
+            'todaySalesAmount',
+            'todaySalesCount',
+            'monthSalesAmount',
+            'monthSalesCount',
+            'recentSales',
+            'totalProducts',
+            'lowStockCount',
+            'outOfStockCount'
         ));
     }
 }

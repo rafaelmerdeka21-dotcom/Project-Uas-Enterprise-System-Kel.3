@@ -1,40 +1,17 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full bg-slate-50">
+<html lang="id" class="h-full bg-ems-paper">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#0F172A">
+    <meta name="theme-color" content="#183A34">
     <title>@yield('title', 'Dashboard') - EMS Dagang</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-                    },
-                    colors: {
-                        primary: '#0F172A',
-                        accent: '#4F46E5',
-                        'accent-hover': '#4338CA',
-                    }
-                }
-            }
-        }
-    </script>
-
     <style>
-        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
         [x-cloak] { display: none !important; }
-        .bottom-tab-bar { padding-bottom: env(safe-area-inset-bottom, 0px); }
-        .tab-item { -webkit-tap-highlight-color: transparent; tap-highlight-color: transparent; }
 
         @media print {
             .no-print { display: none !important; }
@@ -44,94 +21,183 @@
     </style>
     @stack('styles')
 </head>
-<body class="min-h-full text-slate-700 bg-slate-50"
-      x-data="{ profileMenuOpen: false }"
-      @keydown.escape.window="profileMenuOpen = false">
+<body class="min-h-full bg-ems-paper font-sans text-slate-700"
+      x-data="{ sidebarOpen: false, profileMenuOpen: false }"
+      @keydown.escape.window="sidebarOpen = false; profileMenuOpen = false">
     @php
         $isAdmin = auth()->user()->isAdmin();
-        $primaryNavigation = $isAdmin
+        $navigationGroups = $isAdmin
             ? [
-                ['label' => 'Beranda', 'route' => 'dashboard', 'active' => ['dashboard'], 'icon' => 'home'],
-                ['label' => 'Kasir', 'route' => 'sales.create', 'active' => ['sales.create'], 'icon' => 'cashier'],
-                ['label' => 'Penjualan', 'route' => 'sales.index', 'active' => ['sales.index', 'sales.show'], 'icon' => 'history'],
-                ['label' => 'Barang', 'route' => 'products.index', 'active' => ['products.*'], 'icon' => 'box'],
-                ['label' => 'Laporan', 'route' => 'reports.index', 'active' => ['reports.*'], 'icon' => 'chart'],
+                ['label' => 'Utama', 'items' => [
+                    ['label' => 'Dashboard', 'route' => 'dashboard', 'active' => ['dashboard'], 'icon' => 'home'],
+                    ['label' => 'Kasir', 'route' => 'sales.create', 'active' => ['sales.create'], 'icon' => 'cashier'],
+                    ['label' => 'Penjualan', 'route' => 'sales.index', 'active' => ['sales.index', 'sales.show'], 'icon' => 'history'],
+                ]],
+                ['label' => 'Persediaan', 'items' => [
+                    ['label' => 'Barang', 'route' => 'products.index', 'active' => ['products.index', 'products.create', 'products.edit'], 'icon' => 'box'],
+                    ['label' => 'Kategori', 'route' => 'categories.index', 'active' => ['categories.*'], 'icon' => 'tag'],
+                    ['label' => 'Pemasok', 'route' => 'suppliers.index', 'active' => ['suppliers.*'], 'icon' => 'truck'],
+                    ['label' => 'Pembelian', 'route' => 'purchases.index', 'active' => ['purchases.*'], 'icon' => 'cart'],
+                    ['label' => 'Mutasi Stok', 'route' => 'stock-movements.index', 'active' => ['stock-movements.*'], 'icon' => 'adjust'],
+                ]],
+                ['label' => 'Relasi & Laporan', 'items' => [
+                    ['label' => 'Pelanggan', 'route' => 'customers.index', 'active' => ['customers.*'], 'icon' => 'users'],
+                    ['label' => 'Laporan', 'route' => 'reports.index', 'active' => ['reports.*'], 'icon' => 'chart'],
+                    ['label' => 'Pengguna', 'route' => 'users.index', 'active' => ['users.*'], 'icon' => 'shield'],
+                ]],
             ]
             : [
-                ['label' => 'Kasir', 'route' => 'sales.create', 'active' => ['sales.create'], 'icon' => 'cashier'],
-                ['label' => 'Riwayat', 'route' => 'sales.index', 'active' => ['sales.index', 'sales.show'], 'icon' => 'history'],
-                ['label' => 'Katalog', 'route' => 'products.catalog', 'active' => ['products.catalog'], 'icon' => 'box'],
+                ['label' => 'Aktivitas', 'items' => [
+                    ['label' => 'Dashboard', 'route' => 'dashboard', 'active' => ['dashboard'], 'icon' => 'home'],
+                    ['label' => 'Kasir', 'route' => 'sales.create', 'active' => ['sales.create'], 'icon' => 'cashier'],
+                    ['label' => 'Riwayat Penjualan', 'route' => 'sales.index', 'active' => ['sales.index', 'sales.show'], 'icon' => 'history'],
+                    ['label' => 'Katalog Barang', 'route' => 'products.catalog', 'active' => ['products.catalog'], 'icon' => 'box'],
+                ]],
             ];
     @endphp
 
-    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur no-print">
-        <div class="mx-auto flex h-14 max-w-screen-2xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-16 lg:px-8">
-            <a href="{{ $isAdmin ? route('dashboard') : route('sales.create') }}" class="flex shrink-0 items-center gap-2.5">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/20">
+    <div class="min-h-screen md:flex">
+        <aside x-cloak
+               class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-ems-forest text-white transition-transform motion-reduce:transition-none md:sticky md:top-0 md:h-screen md:translate-x-0"
+               :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'">
+            <div class="flex h-24 items-center justify-between border-b border-white/10 px-6">
+                <a href="{{ route('dashboard') }}" class="rounded-lg bg-white p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ems-orange">
+                    <img src="{{ asset('images/ems-dagang-logo.png') }}"
+                         alt="EMS Dagang, Enterprise Management System"
+                         width="891"
+                         height="432"
+                         class="h-auto w-40">
+                </a>
+                <button type="button"
+                        aria-label="Tutup navigasi"
+                        class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-orange md:hidden"
+                        @click="sidebarOpen = false">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 6 12 12M18 6 6 18"/>
                     </svg>
-                </span>
-                <span class="text-sm font-bold tracking-tight text-slate-900 sm:text-base">EMS Dagang</span>
-            </a>
+                </button>
+            </div>
 
-            <nav aria-label="Navigasi utama" class="hidden flex-1 items-center justify-center gap-1 lg:flex">
-                @foreach($primaryNavigation as $item)
-                    @php($isActive = request()->routeIs(...$item['active']))
-                    <a href="{{ route($item['route']) }}"
-                       @if($isActive) aria-current="page" @endif
-                       class="rounded-xl px-3 py-2 text-sm font-semibold transition {{ $isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}">
-                        {{ $item['label'] }}
-                    </a>
+            <nav aria-label="Navigasi utama" class="flex-1 space-y-6 overflow-y-auto px-4 py-6">
+                @foreach ($navigationGroups as $group)
+                    <div>
+                        <p class="px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/75">{{ $group['label'] }}</p>
+                        <ul class="mt-2 space-y-1">
+                            @foreach ($group['items'] as $item)
+                                @php($isActive = request()->routeIs(...$item['active']))
+                                <li>
+                                    <a href="{{ route($item['route']) }}"
+                                       @if ($isActive) aria-current="page" @endif
+                                       @click="sidebarOpen = false"
+                                       class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-orange motion-reduce:transition-none {{ $isActive ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                                        <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            @if ($item['icon'] === 'home')
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"/>
+                                            @elseif ($item['icon'] === 'cashier')
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 4h14v16H5zM8 8h8M8 12h2m4 0h2m-8 4h2m4 0h2"/>
+                                            @elseif ($item['icon'] === 'history')
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 12a8 8 0 108-8 8 8 0 00-5.7 2.4L4 9m0-5v5h5m3-2v5l3 2"/>
+                                            @elseif ($item['icon'] === 'box')
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3zm0 9 9-4.5M12 12 3 7.5m9 4.5v9"/>
+                                            @elseif ($item['icon'] === 'chart')
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6"/>
+                                            @elseif ($item['icon'] === 'tag')
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 7h.01M7 3h5l9 9-8 8-9-9V6a3 3 0 013-3z"/>
+                                            @elseif ($item['icon'] === 'truck')
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 6h11v11H3zM14 10h4l3 3v4h-7zM7 19a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4z"/>
+                                            @elseif ($item['icon'] === 'cart')
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 4h2l2.4 11.2a2 2 0 002 1.6h8.8a2 2 0 002-1.6L22 8H6m4 13a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/>
+                                            @elseif ($item['icon'] === 'adjust')
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 4v12m0 0-3-3m3 3 3-3m7 7V8m0 0-3 3m3-3 3 3"/>
+                                            @elseif ($item['icon'] === 'users')
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m6-10a4 4 0 100-8 4 4 0 000 8zm10 10v-2a4 4 0 00-3-3.87m-1-12a4 4 0 010 7.75"/>
+                                            @else
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3 5 6v5c0 4.5 2.9 8.2 7 10 4.1-1.8 7-5.5 7-10V6l-7-3zm-3 9 2 2 4-4"/>
+                                            @endif
+                                        </svg>
+                                        <span>{{ $item['label'] }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
                 @endforeach
             </nav>
 
-            <div class="relative shrink-0" @click.outside="profileMenuOpen = false">
-                <button type="button"
-                        @click="profileMenuOpen = !profileMenuOpen"
-                        :aria-expanded="profileMenuOpen.toString()"
-                        aria-label="Buka menu akun"
-                        class="flex h-10 items-center gap-2 rounded-xl p-1.5 pr-2.5 transition hover:bg-slate-100">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-700">
-                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                    </span>
-                    <span class="hidden max-w-32 text-left sm:block">
-                        <span class="block truncate text-xs font-semibold text-slate-800">{{ auth()->user()->name }}</span>
-                        <span class="block text-[10px] text-slate-400">{{ $isAdmin ? 'Administrator' : 'Staf Kasir' }}</span>
-                    </span>
-                    <svg class="hidden h-4 w-4 text-slate-400 sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6"/>
-                    </svg>
-                </button>
-
-                <div x-cloak x-show="profileMenuOpen"
-                     x-transition:enter="transition ease-out duration-150"
-                     x-transition:enter-start="translate-y-1 opacity-0"
-                     x-transition:enter-end="translate-y-0 opacity-100"
-                     x-transition:leave="transition ease-in duration-100"
-                     x-transition:leave-start="translate-y-0 opacity-100"
-                     x-transition:leave-end="translate-y-1 opacity-0"
-                     class="absolute right-0 top-full mt-2 w-64 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
-                    <div class="border-b border-slate-100 px-2 pb-3">
-                        <p class="truncate text-sm font-semibold text-slate-900">{{ auth()->user()->name }}</p>
-                        <p class="truncate text-xs text-slate-500">{{ auth()->user()->email }}</p>
-                        <span class="mt-2 inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold {{ $isAdmin ? 'bg-indigo-50 text-indigo-700' : 'bg-emerald-50 text-emerald-700' }}">
-                            {{ $isAdmin ? 'Administrator' : 'Staf Kasir' }}
-                        </span>
-                    </div>
-                    <form action="{{ route('logout') }}" method="POST" class="pt-2">
-                        @csrf
-                        <button type="submit" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-rose-600 transition hover:bg-rose-50">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                            </svg>
-                            Keluar dari Akun
-                        </button>
-                    </form>
-                </div>
+            <div class="border-t border-white/10 p-4">
+                <p class="truncate px-2 text-sm font-semibold">{{ auth()->user()->name }}</p>
+                <p class="px-2 pt-0.5 text-xs text-white/60">{{ $isAdmin ? 'Administrator' : 'Staf Kasir' }}</p>
+                <form action="{{ route('logout') }}" method="POST" class="mt-3">
+                    @csrf
+                    <button type="submit" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-orange motion-reduce:transition-none">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                        </svg>
+                        Keluar dari Akun
+                    </button>
+                </form>
             </div>
-        </div>
-    </header>
+        </aside>
+
+        <div x-cloak x-show="sidebarOpen"
+             class="fixed inset-0 z-40 bg-slate-950/55 md:hidden"
+             aria-hidden="true"
+             @click="sidebarOpen = false"></div>
+
+        <div class="min-w-0 flex-1">
+            <header class="sticky top-0 z-30 border-b border-ems-forest/10 bg-white/95 no-print">
+                <div class="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+                    <div class="flex min-w-0 items-center gap-3">
+                        <button type="button"
+                                aria-label="Buka navigasi"
+                                :aria-expanded="sidebarOpen.toString()"
+                                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ems-forest hover:bg-ems-sage focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-orange md:hidden"
+                                @click="sidebarOpen = true">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                            </svg>
+                        </button>
+                        <a href="{{ route('dashboard') }}" class="rounded-md md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-orange">
+                            <img src="{{ asset('images/ems-dagang-logo.png') }}"
+                                 alt="EMS Dagang"
+                                 width="891"
+                                 height="432"
+                                 class="h-10 w-auto">
+                        </a>
+                    </div>
+
+                    <div class="relative shrink-0" @click.outside="profileMenuOpen = false">
+                        <button type="button"
+                                @click="profileMenuOpen = !profileMenuOpen"
+                                :aria-expanded="profileMenuOpen.toString()"
+                                aria-label="Buka menu akun"
+                                class="flex min-h-11 items-center gap-2 rounded-lg px-2 transition-colors hover:bg-ems-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-orange motion-reduce:transition-none">
+                            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-ems-sage text-sm font-bold text-ems-forest">
+                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                            </span>
+                            <span class="hidden max-w-40 text-left sm:block">
+                                <span class="block truncate text-sm font-semibold text-slate-800">{{ auth()->user()->name }}</span>
+                                <span class="block text-xs text-slate-500">{{ $isAdmin ? 'Administrator' : 'Staf Kasir' }}</span>
+                            </span>
+                            <svg class="hidden h-4 w-4 text-slate-500 sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6"/>
+                            </svg>
+                        </button>
+
+                        <div x-cloak x-show="profileMenuOpen"
+                             class="absolute right-0 top-full mt-2 w-64 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
+                            <p class="truncate px-2 text-sm font-semibold text-slate-900">{{ auth()->user()->name }}</p>
+                            <p class="truncate px-2 pt-1 text-xs text-slate-500">{{ auth()->user()->email }}</p>
+                            <form action="{{ route('logout') }}" method="POST" class="mt-2 border-t border-slate-100 pt-2">
+                                @csrf
+                                <button type="submit" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left text-sm font-semibold text-rose-700 hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-orange">
+                                    <span>Keluar dari Akun</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </header>
 
     <div class="mx-auto w-full max-w-screen-2xl px-4 pt-5 sm:px-6 lg:px-8">
         @if(session('success'))
@@ -178,15 +244,15 @@
         @endif
     </div>
 
-    <main class="mx-auto w-full max-w-screen-2xl flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:pb-8">
+    <main class="mx-auto w-full max-w-screen-2xl px-4 pb-10 pt-6 sm:px-6 lg:px-8 lg:pt-8">
         <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">@yield('page-title', 'Enterprise Management System')</h1>
-                <p class="mt-1 text-sm text-slate-500">@yield('page-subtitle', 'Sistem Manajemen Terpadu Usaha Dagang')</p>
+                <p class="mt-1 text-sm text-slate-600">@yield('page-subtitle', 'Sistem Manajemen Terpadu Usaha Dagang')</p>
             </div>
             @if (!request()->routeIs('dashboard') && ($isAdmin || !request()->routeIs('sales.create')))
-                <a href="{{ $isAdmin ? route('dashboard') : route('sales.create') }}"
-                   class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 active:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 motion-reduce:transition-none sm:self-auto">
+                <a href="{{ route('dashboard') }}"
+                   class="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-ems-forest transition hover:border-ems-forest/30 hover:bg-ems-sage active:bg-ems-sage/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-orange motion-reduce:transition-none sm:self-auto">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7 7-7M3 12h18"/>
                     </svg>
@@ -197,33 +263,11 @@
         @yield('content')
     </main>
 
-    <nav aria-label="Navigasi bawah" class="bottom-tab-bar fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 shadow-[0_-4px_18px_rgba(15,23,42,0.06)] backdrop-blur lg:hidden no-print">
-        <div class="mx-auto grid h-16 max-w-screen-sm" style="grid-template-columns: repeat({{ count($primaryNavigation) }}, minmax(0, 1fr));">
-            @foreach($primaryNavigation as $item)
-                @php($isActive = request()->routeIs(...$item['active']))
-                <a href="{{ route($item['route']) }}"
-                   @if($isActive) aria-current="page" @endif
-                   class="tab-item flex min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-medium leading-tight transition-colors {{ $isActive ? 'text-indigo-700' : 'text-slate-500 hover:text-slate-800' }}">
-                    <span class="flex h-8 min-w-11 items-center justify-center rounded-2xl transition-colors {{ $isActive ? 'bg-indigo-50' : '' }}">
-                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            @if($item['icon'] === 'home')
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"/>
-                            @elseif($item['icon'] === 'cashier')
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 4h14v16H5zM8 8h8M8 12h2m4 0h2m-8 4h2m4 0h2"/>
-                            @elseif($item['icon'] === 'history')
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 4h10a2 2 0 012 2v14H6a2 2 0 01-2-2V6a2 2 0 012-2m4 0v4h4V4M9 13h6m-6 3h6"/>
-                            @elseif($item['icon'] === 'chart')
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6"/>
-                            @else
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3zm0 9 9-4.5M12 12 3 7.5m9 4.5v9"/>
-                            @endif
-                        </svg>
-                    </span>
-                    <span class="truncate px-1">{{ $item['label'] }}</span>
-                </a>
-            @endforeach
+    <footer class="mx-auto max-w-screen-2xl px-4 pb-6 text-xs text-slate-600 sm:px-6 lg:px-8">
+        &copy; {{ date('Y') }} EMS Dagang
+    </footer>
         </div>
-    </nav>
+    </div>
 
     @stack('scripts')
 </body>

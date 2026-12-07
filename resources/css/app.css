@@ -6,4 +6,42 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-ems-forest: #183a34;
+    --color-ems-ink: #12366b;
+    --color-ems-orange: #b94c12;
+    --color-ems-paper: #f4f3ed;
+    --color-ems-sage: #e7eee7;
+}
+
+@layer base {
+    a[href],
+    button:not(:disabled),
+    summary,
+    select:not(:disabled),
+    label,
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled) {
+        cursor: pointer;
+    }
+
+    :disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    a[href]:active,
+    button:not(:disabled):active {
+        transform: scale(0.99);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            scroll-behavior: auto !important;
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
 }

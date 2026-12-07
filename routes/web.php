@@ -18,8 +18,9 @@ Route::get('/', function () {
     if (auth()->check()) {
         return auth()->user()->isAdmin()
             ? redirect()->route('dashboard')
-            : redirect()->route('sales.create');
+            : redirect()->route('dashboard');
     }
+
     return redirect()->route('login');
 });
 
@@ -31,6 +32,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::middleware('role:admin,staff')->get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // POS & Sales (Accessible to both Admin and Staff)
     Route::get('/sales', [SaleController::class, 'index'])->name('sales.index');
@@ -43,8 +45,6 @@ Route::middleware('auth')->group(function () {
 
     // Admin-Only Routes (Strict Server-Side RBAC Protection)
     Route::middleware('role:admin')->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
         // Master Data CRUD
         Route::resource('categories', CategoryController::class);
         Route::resource('suppliers', SupplierController::class);

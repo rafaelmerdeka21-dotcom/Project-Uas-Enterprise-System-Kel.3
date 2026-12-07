@@ -35,7 +35,7 @@ class AuthTest extends TestCase
         $response->assertRedirect(route('dashboard'));
     }
 
-    public function test_staff_can_authenticate_and_redirects_to_pos(): void
+    public function test_staff_can_authenticate_and_redirects_to_dashboard(): void
     {
         $user = User::factory()->create([
             'email' => 'staff@ems.test',
@@ -50,7 +50,7 @@ class AuthTest extends TestCase
         ]);
 
         $this->assertAuthenticatedAs($user);
-        $response->assertRedirect(route('sales.create'));
+        $response->assertRedirect(route('dashboard'));
     }
 
     public function test_inactive_user_cannot_authenticate(): void
