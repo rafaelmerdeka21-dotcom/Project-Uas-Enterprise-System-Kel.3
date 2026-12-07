@@ -138,10 +138,6 @@
                          height="646"
                          class="absolute inset-0 h-full w-full object-cover object-[center_45%]">
                     <div class="absolute inset-x-0 bottom-0 hidden h-36 bg-gradient-to-t from-ems-ink via-ems-ink/95 to-transparent lg:block"></div>
-                    <div class="absolute bottom-7 left-[28%] hidden w-[48%] rounded-xl bg-ems-ink px-4 py-3 text-white shadow-lg lg:block">
-                        <p class="text-base font-bold tracking-wide">EMS DAGANG</p>
-                        <p class="mt-1 text-xs text-white/85">Sistem manajemen usaha dagang</p>
-                    </div>
                 </aside>
             </div>
         </main>
