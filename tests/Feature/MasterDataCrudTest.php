@@ -190,6 +190,137 @@ class MasterDataCrudTest extends TestCase
         $this->assertSame(Storage::disk('s3')->url($product->image), $product->imageUrl());
     }
 
+    public function test_product_image_update_accepts_png_at_five_megabytes(): void
+    {
+        config(['filesystems.product_images_disk' => 's3']);
+        Storage::fake('s3');
+
+        $product = Product::create([
+            'code' => 'PRD-IMG-05',
+            'name' => 'Produk PNG',
+            'purchase_price' => 10000,
+            'selling_price' => 15000,
+            'stock' => 5,
+            'min_stock' => 1,
+            'unit' => 'pcs',
+        ]);
+
+        $response = $this->actingAs($this->admin)->put(route('products.update', $product), [
+            'code' => $product->code,
+            'name' => $product->name,
+            'purchase_price' => 10000,
+            'selling_price' => 15000,
+            'min_stock' => 1,
+            'unit' => 'pcs',
+            'image' => UploadedFile::fake()->image('product.png')->size(5120),
+        ]);
+
+        $response->assertRedirect(route('products.index'));
+        Storage::disk('s3')->assertExists($product->fresh()->image);
+    }
+
+    public function test_product_image_over_five_megabytes_is_rejected_without_replacing_existing_image(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('products/existing.jpg', 'existing image');
+
+        $product = Product::create([
+            'code' => 'PRD-IMG-06',
+            'name' => 'Produk Batas Ukuran',
+            'purchase_price' => 10000,
+            'selling_price' => 15000,
+            'stock' => 5,
+            'min_stock' => 1,
+            'unit' => 'pcs',
+            'image' => 'products/existing.jpg',
+        ]);
+
+        $response = $this->actingAs($this->admin)
+            ->followingRedirects()
+            ->from(route('products.edit', $product))
+            ->put(route('products.update', $product), [
+                'code' => $product->code,
+                'name' => $product->name,
+                'purchase_price' => 10000,
+                'selling_price' => 15000,
+                'min_stock' => 1,
+                'unit' => 'pcs',
+                'image' => UploadedFile::fake()->image('too-large.jpg')->size(5121),
+            ]);
+
+        $response->assertOk()
+            ->assertSee('Ukuran gambar maksimal 5 MB.');
+        $this->assertDatabaseHas('products', [
+            'id' => $product->id,
+            'name' => 'Produk Batas Ukuran',
+            'image' => 'products/existing.jpg',
+        ]);
+        Storage::disk('public')->assertExists('products/existing.jpg');
+    }
+
+    public function test_svg_product_image_is_rejected(): void
+    {
+        $product = Product::create([
+            'code' => 'PRD-IMG-07',
+            'name' => 'Produk Tanpa SVG',
+            'purchase_price' => 10000,
+            'selling_price' => 15000,
+            'stock' => 5,
+            'min_stock' => 1,
+            'unit' => 'pcs',
+        ]);
+
+        $response = $this->actingAs($this->admin)
+            ->followingRedirects()
+            ->from(route('products.edit', $product))
+            ->put(route('products.update', $product), [
+                'code' => $product->code,
+                'name' => $product->name,
+                'purchase_price' => 10000,
+                'selling_price' => 15000,
+                'min_stock' => 1,
+                'unit' => 'pcs',
+                'image' => UploadedFile::fake()->createWithContent(
+                    'vector.svg',
+                    '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'
+                ),
+            ]);
+
+        $response->assertOk()
+            ->assertSee('Berkas gambar harus berupa foto valid.');
+    }
+
+    public function test_jpeg_content_with_svg_extension_is_rejected(): void
+    {
+        $product = Product::create([
+            'code' => 'PRD-IMG-08',
+            'name' => 'Produk Ekstensi Tidak Sesuai',
+            'purchase_price' => 10000,
+            'selling_price' => 15000,
+            'stock' => 5,
+            'min_stock' => 1,
+            'unit' => 'pcs',
+        ]);
+        $fakeJpeg = UploadedFile::fake()->image('product.jpg');
+        $renamedSvg = new UploadedFile($fakeJpeg->getPathname(), 'product.svg', 'image/jpeg', null, true);
+
+        $response = $this->actingAs($this->admin)
+            ->followingRedirects()
+            ->from(route('products.edit', $product))
+            ->put(route('products.update', $product), [
+                'code' => $product->code,
+                'name' => $product->name,
+                'purchase_price' => 10000,
+                'selling_price' => 15000,
+                'min_stock' => 1,
+                'unit' => 'pcs',
+                'image' => $renamedSvg,
+            ]);
+
+        $response->assertOk()
+            ->assertSee('Format foto harus JPG, PNG, atau WEBP.');
+    }
+
     public function test_product_update_without_an_image_keeps_the_existing_image(): void
     {
         Storage::fake('public');

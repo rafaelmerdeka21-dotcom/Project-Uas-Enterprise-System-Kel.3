@@ -115,9 +115,9 @@
                     Foto Produk (Opsional)
                 </label>
                 <div class="flex items-center gap-4">
-                    <input id="image" type="file" name="image" accept="image/jpeg,image/png,image/jpg,image/webp"
+                    <input id="image" type="file" name="image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                            class="text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
-                    <span class="text-xs text-slate-400">Format: JPG, PNG, WEBP (Maks: 2MB)</span>
+                    <span class="text-xs text-slate-500">Format: JPG, PNG, WEBP (maksimal 5 MB)</span>
                 </div>
             </div>
 

@@ -115,8 +115,9 @@
                         <span class="text-xs text-slate-500">Unggah berkas baru untuk mengganti foto ini.</span>
                     </div>
                 @endif
-                <input id="image" type="file" name="image" accept="image/jpeg,image/png,image/jpg,image/webp"
+                <input id="image" type="file" name="image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                        class="text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
+                <p class="mt-2 text-xs text-slate-500">Format: JPG, PNG, WEBP (maksimal 5 MB).</p>
             </div>
 
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">

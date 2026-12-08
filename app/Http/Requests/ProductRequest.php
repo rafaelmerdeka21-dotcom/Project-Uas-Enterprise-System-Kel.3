@@ -31,7 +31,14 @@ class ProductRequest extends FormRequest
             'stock' => ['nullable', 'integer', 'min:0'],
             'min_stock' => ['required', 'integer', 'min:0'],
             'unit' => ['required', 'string', 'max:50'],
-            'image' => ['nullable', 'bail', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'image' => [
+                'nullable',
+                'bail',
+                'image',
+                'mimes:jpeg,png,jpg,webp',
+                'extensions:jpg,jpeg,png,webp',
+                'max:5120',
+            ],
         ];
     }
 
@@ -46,7 +53,8 @@ class ProductRequest extends FormRequest
             'min_stock.required' => 'Batas stok minimum wajib diisi.',
             'image.image' => 'Berkas gambar harus berupa foto valid.',
             'image.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
-            'image.max' => 'Ukuran gambar maksimal 2MB.',
+            'image.extensions' => 'Format foto harus JPG, PNG, atau WEBP.',
+            'image.max' => 'Ukuran gambar maksimal 5 MB.',
         ];
     }
 }
