@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminAssistantController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
@@ -45,6 +46,17 @@ Route::middleware('auth')->group(function () {
 
     // Admin-Only Routes (Strict Server-Side RBAC Protection)
     Route::middleware('role:admin')->group(function () {
+        Route::get('/admin/assistant/history', [AdminAssistantController::class, 'history'])
+            ->name('admin.assistant.history');
+        Route::post('/admin/assistant', AdminAssistantController::class)
+            ->middleware('throttle:15,1')
+            ->name('admin.assistant.store');
+        Route::post('/admin/assistant/confirm', [AdminAssistantController::class, 'confirm'])
+            ->middleware('throttle:20,1')
+            ->name('admin.assistant.confirm');
+        Route::post('/admin/assistant/reset', [AdminAssistantController::class, 'reset'])
+            ->name('admin.assistant.reset');
+
         // Master Data CRUD
         Route::resource('categories', CategoryController::class);
         Route::resource('suppliers', SupplierController::class);

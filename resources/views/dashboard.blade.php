@@ -28,6 +28,8 @@
         </div>
     </section>
 
+    @include('components.admin-assistant', ['assistantConfigured' => $assistantConfigured])
+
     <section aria-label="Ringkasan usaha" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <x-dashboard-stat-card
             label="Penjualan hari ini"

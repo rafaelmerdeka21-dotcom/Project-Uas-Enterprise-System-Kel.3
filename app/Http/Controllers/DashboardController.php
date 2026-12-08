@@ -23,6 +23,7 @@ class DashboardController extends Controller
             return $this->staffDashboard($user);
         }
 
+        $assistantConfigured = filled(config('services.gemini.api_key'));
         $today = now()->format('Y-m-d');
         $startOfMonth = now()->startOfMonth()->format('Y-m-d H:i:s');
         $endOfMonth = now()->endOfMonth()->format('Y-m-d H:i:s');
@@ -122,6 +123,7 @@ class DashboardController extends Controller
             ->get();
 
         return view('dashboard', compact(
+            'assistantConfigured',
             'totalProducts',
             'totalCategories',
             'totalSuppliers',

@@ -58,7 +58,7 @@
          x-data="{ sidebarOpen: false, profileMenuOpen: false, searchOpen: false, searchQuery: '', navigationLoading: false, navigationItems: [], init() { this.navigationItems = Array.from(this.$el.querySelectorAll('aside nav a')).map((link) => ({ label: link.textContent.trim(), url: link.href })); }, navigateToMenu() { const query = this.searchQuery.trim().toLowerCase(); const item = this.navigationItems.find((navigationItem) => navigationItem.label.toLowerCase().includes(query)); if (item) { this.navigationLoading = true; window.location.assign(item.url); } else { this.searchOpen = true; } }, markNavigation(event) { const link = event.target.closest('a[href]'); if (link && link.origin === window.location.origin && link.target !== '_blank' && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { this.navigationLoading = true; } } }"
          @keydown.escape.window="sidebarOpen = false; profileMenuOpen = false; searchOpen = false"
          @click.capture="markNavigation($event)"
-         @submit.capture="navigationLoading = true">
+         @submit.capture="if (!$event.target.matches('[data-ajax-form]')) navigationLoading = true">
         <div x-cloak
              x-show="navigationLoading"
              role="status"
@@ -335,6 +335,10 @@
     </footer>
         </div>
     </div>
+
+    @if ($isAdmin)
+        @include('components.admin-assistant-drawer')
+    @endif
 
     @stack('scripts')
 </body>
