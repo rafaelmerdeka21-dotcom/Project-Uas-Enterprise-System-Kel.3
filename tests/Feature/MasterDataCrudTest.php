@@ -259,6 +259,43 @@ class MasterDataCrudTest extends TestCase
         Storage::disk('public')->assertExists('products/existing.jpg');
     }
 
+    public function test_product_image_storage_exception_shows_validation_error_without_updating_product(): void
+    {
+        config(['filesystems.product_images_disk' => 'unconfigured']);
+
+        $product = Product::create([
+            'code' => 'PRD-IMG-04',
+            'name' => 'Produk Tetap Saat Storage Gagal',
+            'purchase_price' => 10000,
+            'selling_price' => 15000,
+            'stock' => 5,
+            'min_stock' => 1,
+            'unit' => 'pcs',
+            'image' => 'uploads/products/existing.jpg',
+        ]);
+
+        $response = $this->actingAs($this->admin)
+            ->followingRedirects()
+            ->from(route('products.edit', $product))
+            ->put(route('products.update', $product), [
+                'code' => $product->code,
+                'name' => 'Nama Tidak Boleh Tersimpan',
+                'purchase_price' => 10000,
+                'selling_price' => 15000,
+                'min_stock' => 1,
+                'unit' => 'pcs',
+                'image' => UploadedFile::fake()->image('replacement.jpg'),
+            ]);
+
+        $response->assertOk()
+            ->assertSee('Foto produk gagal disimpan. Periksa konfigurasi penyimpanan foto, lalu coba lagi.');
+        $this->assertDatabaseHas('products', [
+            'id' => $product->id,
+            'name' => 'Produk Tetap Saat Storage Gagal',
+            'image' => 'uploads/products/existing.jpg',
+        ]);
+    }
+
     public function test_product_detail_route_returns_method_not_allowed_without_show_action(): void
     {
         $product = Product::create([

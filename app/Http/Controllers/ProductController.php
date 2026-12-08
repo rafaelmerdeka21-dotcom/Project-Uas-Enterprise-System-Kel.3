@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 class ProductController extends Controller
 {
@@ -185,7 +186,18 @@ class ProductController extends Controller
     private function storeProductImage(UploadedFile $image): string
     {
         $disk = (string) config('filesystems.product_images_disk', 'public');
-        $path = $image->storePublicly('products', $disk);
+        try {
+            $path = $image->storePublicly('products', $disk);
+        } catch (Throwable $exception) {
+            Log::error('Product image storage failed.', [
+                'disk' => $disk,
+                'exception' => $exception,
+            ]);
+
+            throw ValidationException::withMessages([
+                'image' => 'Foto produk gagal disimpan. Periksa konfigurasi penyimpanan foto, lalu coba lagi.',
+            ]);
+        }
 
         if (! is_string($path) || $path === '') {
             throw ValidationException::withMessages([
