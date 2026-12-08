@@ -21,7 +21,7 @@ class AdminAssistantTest extends TestCase
 
         config([
             'services.gemini.api_key' => 'test-gemini-key',
-            'services.gemini.model' => 'gemini-2.5-flash',
+            'services.gemini.model' => 'gemini-3.5-flash-lite',
         ]);
 
         $admin = User::factory()->create([
@@ -83,7 +83,7 @@ class AdminAssistantTest extends TestCase
             ->assertJsonCount(0, 'pending_actions');
 
         Http::assertSent(function (Request $request): bool {
-            return str_contains($request->url(), 'generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent')
+            return str_contains($request->url(), 'generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent')
                 && $request->hasHeader('x-goog-api-key', 'test-gemini-key');
         });
     }
@@ -92,7 +92,7 @@ class AdminAssistantTest extends TestCase
     {
         config([
             'services.gemini.api_key' => 'test-gemini-key',
-            'services.gemini.model' => 'gemini-2.5-flash',
+            'services.gemini.model' => 'gemini-3.5-flash-lite',
         ]);
 
         $admin = User::factory()->create([
@@ -181,7 +181,7 @@ class AdminAssistantTest extends TestCase
     {
         config([
             'services.gemini.api_key' => 'test-gemini-key',
-            'services.gemini.model' => 'gemini-2.5-flash',
+            'services.gemini.model' => 'gemini-3.5-flash-lite',
         ]);
 
         $admin = User::factory()->create([

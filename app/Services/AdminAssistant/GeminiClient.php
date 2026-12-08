@@ -16,7 +16,7 @@ class GeminiClient
     public function generateContent(string $systemInstruction, array $contents, array $functionDeclarations): array
     {
         $apiKey = trim((string) config('services.gemini.api_key'));
-        $model = trim((string) config('services.gemini.model', 'gemini-2.5-flash'));
+        $model = trim((string) config('services.gemini.model', 'gemini-3.5-flash-lite'));
 
         if ($apiKey === '') {
             return [
@@ -28,7 +28,7 @@ class GeminiClient
 
         $endpoint = sprintf(
             'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent',
-            urlencode($model !== '' ? $model : 'gemini-2.5-flash'),
+            urlencode($model !== '' ? $model : 'gemini-3.5-flash-lite'),
         );
 
         $payload = [
@@ -81,6 +81,14 @@ class GeminiClient
                     'ok' => false,
                     'status' => 429,
                     'error_message' => 'Batas penggunaan asisten AI tercapai. Coba lagi sebentar lagi.',
+                ];
+            }
+
+            if ($response->status() === 404) {
+                return [
+                    'ok' => false,
+                    'status' => 502,
+                    'error_message' => 'Model Gemini tidak ditemukan atau sudah tidak didukung. Periksa GEMINI_MODEL.',
                 ];
             }
 
