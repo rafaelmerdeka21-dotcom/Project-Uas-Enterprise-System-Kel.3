@@ -106,16 +106,16 @@
 
             <!-- Product Image -->
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                <label for="image" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
                     Foto Produk
                 </label>
                 @if($product->image)
                     <div class="mb-3 flex items-center gap-3">
-                        <img src="{{ asset($product->image) }}" alt="Preview" class="w-16 h-16 rounded-lg object-cover border border-slate-200">
+                        <img src="{{ $product->imageUrl() }}" alt="Preview" class="w-16 h-16 rounded-lg object-cover border border-slate-200">
                         <span class="text-xs text-slate-500">Unggah berkas baru untuk mengganti foto ini.</span>
                     </div>
                 @endif
-                <input type="file" name="image" accept="image/jpeg,image/png,image/jpg,image/webp"
+                <input id="image" type="file" name="image" accept="image/jpeg,image/png,image/jpg,image/webp"
                        class="text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
             </div>
 

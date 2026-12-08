@@ -37,6 +37,7 @@
  
         "CACHE_DRIVER": "array",
         "LOG_CHANNEL": "stderr",
-        "SESSION_DRIVER": "cookie"
+        "SESSION_DRIVER": "cookie",
+        "PRODUCT_IMAGES_DISK": "s3"
     }
 }

@@ -31,7 +31,7 @@ class ProductRequest extends FormRequest
             'stock' => ['nullable', 'integer', 'min:0'],
             'min_stock' => ['required', 'integer', 'min:0'],
             'unit' => ['required', 'string', 'max:50'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'image' => ['nullable', 'bail', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
         ];
     }
 
@@ -45,6 +45,7 @@ class ProductRequest extends FormRequest
             'selling_price.required' => 'Harga jual wajib diisi.',
             'min_stock.required' => 'Batas stok minimum wajib diisi.',
             'image.image' => 'Berkas gambar harus berupa foto valid.',
+            'image.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
             'image.max' => 'Ukuran gambar maksimal 2MB.',
         ];
     }

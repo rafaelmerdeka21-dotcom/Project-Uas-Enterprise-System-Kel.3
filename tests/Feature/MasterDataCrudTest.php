@@ -8,6 +8,8 @@ use App\Models\Product;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class MasterDataCrudTest extends TestCase
@@ -146,6 +148,151 @@ class MasterDataCrudTest extends TestCase
         $this->actingAs($this->admin)->delete(route('products.destroy', $product))
             ->assertRedirect(route('products.index'));
         $this->assertDatabaseMissing('products', ['id' => $product->id]);
+    }
+
+    public function test_product_image_update_stores_new_image_and_deletes_previous_managed_image(): void
+    {
+        config(['filesystems.product_images_disk' => 's3']);
+        Storage::fake('s3');
+        Storage::disk('s3')->put('products/previous.jpg', 'previous image');
+
+        $category = Category::create(['code' => 'CAT-IMG', 'name' => 'Foto']);
+        $product = Product::create([
+            'category_id' => $category->id,
+            'code' => 'PRD-IMG-01',
+            'name' => 'Produk Foto',
+            'purchase_price' => 10000,
+            'selling_price' => 15000,
+            'stock' => 5,
+            'min_stock' => 1,
+            'unit' => 'pcs',
+            'image' => 'products/previous.jpg',
+        ]);
+
+        $response = $this->actingAs($this->admin)->put(route('products.update', $product), [
+            'category_id' => $category->id,
+            'code' => $product->code,
+            'name' => $product->name,
+            'purchase_price' => 10000,
+            'selling_price' => 15000,
+            'min_stock' => 1,
+            'unit' => 'pcs',
+            'image' => UploadedFile::fake()->image('replacement.jpg'),
+        ]);
+
+        $response->assertRedirect(route('products.index'));
+        $product->refresh();
+
+        $this->assertNotSame('products/previous.jpg', $product->image);
+        $this->assertDatabaseHas('products', ['id' => $product->id, 'image' => $product->image]);
+        Storage::disk('s3')->assertExists($product->image);
+        Storage::disk('s3')->assertMissing('products/previous.jpg');
+        $this->assertSame(Storage::disk('s3')->url($product->image), $product->imageUrl());
+    }
+
+    public function test_product_update_without_an_image_keeps_the_existing_image(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('products/existing.jpg', 'existing image');
+
+        $product = Product::create([
+            'code' => 'PRD-IMG-02',
+            'name' => 'Produk Tetap',
+            'purchase_price' => 10000,
+            'selling_price' => 15000,
+            'stock' => 5,
+            'min_stock' => 1,
+            'unit' => 'pcs',
+            'image' => 'products/existing.jpg',
+        ]);
+
+        $response = $this->actingAs($this->admin)->put(route('products.update', $product), [
+            'code' => $product->code,
+            'name' => 'Produk Tetap Diperbarui',
+            'purchase_price' => 10000,
+            'selling_price' => 16000,
+            'min_stock' => 1,
+            'unit' => 'pcs',
+        ]);
+
+        $response->assertRedirect(route('products.index'));
+        $this->assertDatabaseHas('products', [
+            'id' => $product->id,
+            'name' => 'Produk Tetap Diperbarui',
+            'image' => 'products/existing.jpg',
+        ]);
+        Storage::disk('public')->assertExists('products/existing.jpg');
+    }
+
+    public function test_invalid_product_image_shows_validation_error_and_preserves_existing_image(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('products/existing.jpg', 'existing image');
+
+        $product = Product::create([
+            'code' => 'PRD-IMG-03',
+            'name' => 'Produk Dengan Foto',
+            'purchase_price' => 10000,
+            'selling_price' => 15000,
+            'stock' => 5,
+            'min_stock' => 1,
+            'unit' => 'pcs',
+            'image' => 'products/existing.jpg',
+        ]);
+
+        $response = $this->actingAs($this->admin)
+            ->followingRedirects()
+            ->from(route('products.edit', $product))
+            ->put(route('products.update', $product), [
+                'code' => $product->code,
+                'name' => $product->name,
+                'purchase_price' => 10000,
+                'selling_price' => 15000,
+                'min_stock' => 1,
+                'unit' => 'pcs',
+                'image' => UploadedFile::fake()->create('not-an-image.txt', 10, 'text/plain'),
+            ]);
+
+        $response->assertOk()
+            ->assertSee('Berkas gambar harus berupa foto valid.');
+        $this->assertDatabaseHas('products', ['id' => $product->id, 'image' => 'products/existing.jpg']);
+        Storage::disk('public')->assertExists('products/existing.jpg');
+    }
+
+    public function test_product_detail_route_returns_method_not_allowed_without_show_action(): void
+    {
+        $product = Product::create([
+            'code' => 'PRD-NO-SHOW',
+            'name' => 'Produk Tanpa Halaman Detail',
+            'purchase_price' => 10000,
+            'selling_price' => 15000,
+            'stock' => 5,
+            'min_stock' => 1,
+            'unit' => 'pcs',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get('/products/'.$product->id)
+            ->assertMethodNotAllowed();
+    }
+
+    public function test_product_edit_keeps_legacy_public_image_url(): void
+    {
+        $product = Product::create([
+            'code' => 'PRD-LEGACY-IMG',
+            'name' => 'Produk Dengan Foto Lama',
+            'purchase_price' => 10000,
+            'selling_price' => 15000,
+            'stock' => 5,
+            'min_stock' => 1,
+            'unit' => 'pcs',
+            'image' => 'uploads/products/legacy.jpg',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('products.edit', $product))
+            ->assertOk()
+            ->assertSee(asset('uploads/products/legacy.jpg'), false);
     }
 
     public function test_user_management_crud(): void

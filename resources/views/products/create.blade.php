@@ -111,11 +111,11 @@
 
             <!-- Product Image -->
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                <label for="image" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
                     Foto Produk (Opsional)
                 </label>
                 <div class="flex items-center gap-4">
-                    <input type="file" name="image" accept="image/jpeg,image/png,image/jpg,image/webp"
+                    <input id="image" type="file" name="image" accept="image/jpeg,image/png,image/jpg,image/webp"
                            class="text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
                     <span class="text-xs text-slate-400">Format: JPG, PNG, WEBP (Maks: 2MB)</span>
                 </div>

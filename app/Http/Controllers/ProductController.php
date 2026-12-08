@@ -8,8 +8,12 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -29,7 +33,7 @@ class ProductController extends Controller
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('code', 'like', "%{$search}%");
+                        ->orWhere('code', 'like', "%{$search}%");
                 });
             })
             ->when($categoryId, function ($query, $categoryId) {
@@ -62,7 +66,7 @@ class ProductController extends Controller
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('code', 'like', "%{$search}%");
+                        ->orWhere('code', 'like', "%{$search}%");
                 });
             })
             ->when($categoryId, function ($query, $categoryId) {
@@ -81,6 +85,7 @@ class ProductController extends Controller
     public function create(): View
     {
         $categories = Category::orderBy('name')->get();
+
         return view('products.create', compact('categories'));
     }
 
@@ -91,17 +96,10 @@ class ProductController extends Controller
     {
         $validated = $request->validated();
 
-        if ($request->hasFile('image')) {
-            $image = $request->file('image');
-            $filename = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
-            $destination = public_path('uploads/products');
-            
-            if (!File::isDirectory($destination)) {
-                File::makeDirectory($destination, 0755, true, true);
-            }
+        $image = $request->file('image');
 
-            $image->move($destination, $filename);
-            $validated['image'] = 'uploads/products/' . $filename;
+        if ($image instanceof UploadedFile) {
+            $validated['image'] = $this->storeProductImage($image);
         }
 
         DB::transaction(function () use ($validated) {
@@ -133,6 +131,7 @@ class ProductController extends Controller
     public function edit(Product $product): View
     {
         $categories = Category::orderBy('name')->get();
+
         return view('products.edit', compact('product', 'categories'));
     }
 
@@ -146,25 +145,21 @@ class ProductController extends Controller
         // Prevent direct tampering of stock through basic edit; stock is adjusted via Opname or PO/Sale
         unset($validated['stock']);
 
-        if ($request->hasFile('image')) {
-            $image = $request->file('image');
-            $filename = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
-            $destination = public_path('uploads/products');
+        $previousImage = $product->image;
 
-            if (!File::isDirectory($destination)) {
-                File::makeDirectory($destination, 0755, true, true);
-            }
+        $image = $request->file('image');
 
-            // Remove old image if exists
-            if ($product->image && File::exists(public_path($product->image))) {
-                File::delete(public_path($product->image));
-            }
-
-            $image->move($destination, $filename);
-            $validated['image'] = 'uploads/products/' . $filename;
+        if ($image instanceof UploadedFile) {
+            $validated['image'] = $this->storeProductImage($image);
+        } else {
+            unset($validated['image']);
         }
 
         $product->update($validated);
+
+        if (isset($validated['image']) && $previousImage !== $validated['image']) {
+            $this->deleteProductImage($previousImage);
+        }
 
         return redirect()->route('products.index')
             ->with('success', 'Data produk barang berhasil diperbarui.');
@@ -179,13 +174,38 @@ class ProductController extends Controller
             return back()->with('error', 'Produk tidak dapat dihapus karena sudah memiliki riwayat transaksi.');
         }
 
-        if ($product->image && File::exists(public_path($product->image))) {
-            File::delete(public_path($product->image));
-        }
+        $this->deleteProductImage($product->image);
 
         $product->delete();
 
         return redirect()->route('products.index')
             ->with('success', 'Produk berhasil dihapus dari inventaris.');
+    }
+
+    private function storeProductImage(UploadedFile $image): string
+    {
+        $disk = (string) config('filesystems.product_images_disk', 'public');
+        $path = $image->storePublicly('products', $disk);
+
+        if (! is_string($path) || $path === '') {
+            throw ValidationException::withMessages([
+                'image' => 'Foto produk gagal disimpan. Periksa konfigurasi penyimpanan foto, lalu coba lagi.',
+            ]);
+        }
+
+        return $path;
+    }
+
+    private function deleteProductImage(?string $path): void
+    {
+        if (! $path || Str::startsWith($path, ['uploads/products/', 'http://', 'https://'])) {
+            return;
+        }
+
+        $disk = (string) config('filesystems.product_images_disk', 'public');
+
+        if (! Storage::disk($disk)->delete($path)) {
+            Log::warning('Unable to delete product image.', ['path' => $path]);
+        }
     }
 }

@@ -49,7 +49,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('categories', CategoryController::class);
         Route::resource('suppliers', SupplierController::class);
         Route::resource('customers', CustomerController::class);
-        Route::resource('products', ProductController::class);
+        Route::resource('products', ProductController::class)->except('show');
 
         // Purchases (PO) & Inventory Stock Management
         Route::resource('purchases', PurchaseController::class);
