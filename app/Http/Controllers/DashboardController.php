@@ -60,7 +60,7 @@ class DashboardController extends Controller
         $salesChart = collect(range(5, 0))
             ->map(function (int $monthsAgo) use ($chartEnd, $monthlySalesTotals): array {
                 $date = $chartEnd->copy()->startOfMonth()->subMonths($monthsAgo);
-                $localizedDate = $date->locale((string) config('app.locale'));
+                $localizedDate = $date->locale('id');
 
                 return [
                     'month' => $localizedDate->translatedFormat('M'),

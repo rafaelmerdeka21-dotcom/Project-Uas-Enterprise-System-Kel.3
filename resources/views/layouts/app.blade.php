@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#183A34">
+    <meta name="theme-color" content="#082F68">
     <title>@yield('title', 'Dashboard') - EMS Dagang</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -21,9 +21,7 @@
     </style>
     @stack('styles')
 </head>
-<body class="min-h-full bg-ems-paper font-sans text-slate-700"
-      x-data="{ sidebarOpen: false, profileMenuOpen: false }"
-      @keydown.escape.window="sidebarOpen = false; profileMenuOpen = false">
+<body class="min-h-full bg-ems-paper font-sans text-slate-700">
     @php
         $isAdmin = auth()->user()->isAdmin();
         $navigationGroups = $isAdmin
@@ -40,7 +38,7 @@
                     ['label' => 'Pembelian', 'route' => 'purchases.index', 'active' => ['purchases.*'], 'icon' => 'cart'],
                     ['label' => 'Mutasi Stok', 'route' => 'stock-movements.index', 'active' => ['stock-movements.*'], 'icon' => 'adjust'],
                 ]],
-                ['label' => 'Relasi & Laporan', 'items' => [
+                ['label' => 'Rekap & Laporan', 'items' => [
                     ['label' => 'Pelanggan', 'route' => 'customers.index', 'active' => ['customers.*'], 'icon' => 'users'],
                     ['label' => 'Laporan', 'route' => 'reports.index', 'active' => ['reports.*'], 'icon' => 'chart'],
                     ['label' => 'Pengguna', 'route' => 'users.index', 'active' => ['users.*'], 'icon' => 'shield'],
@@ -56,21 +54,33 @@
             ];
     @endphp
 
-    <div class="min-h-screen md:flex">
+    <div class="min-h-screen md:flex"
+         x-data="{ sidebarOpen: false, profileMenuOpen: false, searchOpen: false, searchQuery: '', navigationLoading: false, navigationItems: [], init() { this.navigationItems = Array.from(this.$el.querySelectorAll('aside nav a')).map((link) => ({ label: link.textContent.trim(), url: link.href })); }, navigateToMenu() { const query = this.searchQuery.trim().toLowerCase(); const item = this.navigationItems.find((navigationItem) => navigationItem.label.toLowerCase().includes(query)); if (item) { this.navigationLoading = true; window.location.assign(item.url); } else { this.searchOpen = true; } }, markNavigation(event) { const link = event.target.closest('a[href]'); if (link && link.origin === window.location.origin && link.target !== '_blank' && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { this.navigationLoading = true; } } }"
+         @keydown.escape.window="sidebarOpen = false; profileMenuOpen = false; searchOpen = false"
+         @click.capture="markNavigation($event)"
+         @submit.capture="navigationLoading = true">
+        <div x-cloak
+             x-show="navigationLoading"
+             role="status"
+             aria-live="polite"
+             class="pointer-events-none fixed inset-x-0 top-0 z-[60] h-1 bg-blue-100">
+            <span class="block h-full w-1/3 bg-ems-accent"></span>
+            <span class="sr-only">Memuat halaman...</span>
+        </div>
         <aside x-cloak
-               class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-ems-forest text-white transition-transform motion-reduce:transition-none md:sticky md:top-0 md:h-screen md:translate-x-0"
+               class="fixed inset-y-0 left-0 z-50 flex w-60 flex-col bg-gradient-to-b from-ems-ink via-ems-forest to-[#052a61] text-white transition-transform motion-reduce:transition-none md:sticky md:top-0 md:h-screen md:shrink-0 md:translate-x-0"
                :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'">
-            <div class="flex h-24 items-center justify-between border-b border-white/10 px-6">
-                <a href="{{ route('dashboard') }}" class="rounded-lg bg-white p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ems-orange">
+            <div class="flex h-20 items-center justify-between border-b border-white/10 px-5">
+                <a href="{{ route('dashboard') }}" class="rounded-lg bg-white px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">
                     <img src="{{ asset('images/ems-dagang-logo.png') }}"
                          alt="EMS Dagang, Enterprise Management System"
                          width="891"
                          height="432"
-                         class="h-auto w-40">
+                         class="h-auto w-36">
                 </a>
                 <button type="button"
                         aria-label="Tutup navigasi"
-                        class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-orange md:hidden"
+                        class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-accent md:hidden"
                         @click="sidebarOpen = false">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 6 12 12M18 6 6 18"/>
@@ -78,10 +88,10 @@
                 </button>
             </div>
 
-            <nav aria-label="Navigasi utama" class="flex-1 space-y-6 overflow-y-auto px-4 py-6">
+            <nav aria-label="Navigasi utama" class="flex-1 space-y-6 overflow-y-auto px-3 py-6">
                 @foreach ($navigationGroups as $group)
                     <div>
-                        <p class="px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/75">{{ $group['label'] }}</p>
+                        <p class="px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-blue-100/80">{{ $group['label'] }}</p>
                         <ul class="mt-2 space-y-1">
                             @foreach ($group['items'] as $item)
                                 @php($isActive = request()->routeIs(...$item['active']))
@@ -89,7 +99,7 @@
                                     <a href="{{ route($item['route']) }}"
                                        @if ($isActive) aria-current="page" @endif
                                        @click="sidebarOpen = false"
-                                       class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-orange motion-reduce:transition-none {{ $isActive ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                                       class="flex min-h-11 items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-accent motion-reduce:transition-none {{ $isActive ? 'border-ems-accent bg-white/15 text-white' : 'border-transparent text-blue-100/80 hover:bg-white/10 hover:text-white' }}">
                                         <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                             @if ($item['icon'] === 'home')
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"/>
@@ -125,11 +135,19 @@
             </nav>
 
             <div class="border-t border-white/10 p-4">
-                <p class="truncate px-2 text-sm font-semibold">{{ auth()->user()->name }}</p>
-                <p class="px-2 pt-0.5 text-xs text-white/60">{{ $isAdmin ? 'Administrator' : 'Staf Kasir' }}</p>
+                <div class="flex items-center gap-3 px-1">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-sm font-bold text-white" aria-hidden="true">
+                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                    </span>
+                    <span class="min-w-0">
+                        <span class="block truncate text-sm font-semibold">{{ auth()->user()->name }}</span>
+                        <span class="block truncate text-xs text-blue-100/75">{{ auth()->user()->email }}</span>
+                    </span>
+                </div>
+                <p class="mt-2 px-1 text-xs font-medium text-blue-100/75">{{ $isAdmin ? 'Administrator EMS' : 'Staf Kasir' }}</p>
                 <form action="{{ route('logout') }}" method="POST" class="mt-3">
                     @csrf
-                    <button type="submit" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-orange motion-reduce:transition-none">
+                    <button type="submit" class="flex min-h-11 w-full items-center gap-3 rounded-lg border border-white/20 px-3 text-sm font-medium text-white/90 transition-colors hover:border-white/40 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-accent motion-reduce:transition-none">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                         </svg>
@@ -145,13 +163,13 @@
              @click="sidebarOpen = false"></div>
 
         <div class="min-w-0 flex-1">
-            <header class="sticky top-0 z-30 border-b border-ems-forest/10 bg-white/95 no-print">
-                <div class="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-                    <div class="flex min-w-0 items-center gap-3">
+            <header class="sticky top-0 z-30 border-b border-slate-200 bg-white no-print">
+                <div class="grid min-h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 sm:px-6 lg:px-8">
+                    <div class="flex min-w-0 items-center gap-2 sm:gap-3">
                         <button type="button"
                                 aria-label="Buka navigasi"
                                 :aria-expanded="sidebarOpen.toString()"
-                                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ems-forest hover:bg-ems-sage focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-orange md:hidden"
+                                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ems-forest hover:bg-ems-sage focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 md:hidden"
                                 @click="sidebarOpen = true">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
@@ -166,13 +184,61 @@
                         </a>
                     </div>
 
+                    <div class="relative min-w-0 max-w-xl justify-self-stretch"
+                         @click.outside="searchOpen = false">
+                        <label for="navigation-search" class="flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-600 transition-colors focus-within:border-blue-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-600/15">
+                            <svg class="h-4 w-4 shrink-0 text-ems-forest" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="11" cy="11" r="7" stroke-width="2"/>
+                                <path stroke-linecap="round" stroke-width="2" d="m20 20-4-4"/>
+                            </svg>
+                            <span class="shrink-0 text-xs font-semibold text-slate-500 sm:text-sm">Cari</span>
+                            <input id="navigation-search"
+                                   type="search"
+                                   autocomplete="off"
+                                   aria-label="Cari menu navigasi"
+                                   aria-controls="navigation-search-results"
+                                   :aria-expanded="(searchOpen && searchQuery.trim() !== '').toString()"
+                                   placeholder="menu..."
+                                   x-model="searchQuery"
+                                   @focus="searchOpen = true"
+                                   @input="searchOpen = true"
+                                   @keydown.escape.stop="searchOpen = false"
+                                   @keydown.enter.prevent="navigateToMenu()"
+                                   class="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-0">
+                        </label>
+
+                        <div id="navigation-search-results"
+                             x-cloak
+                             x-show="searchOpen && searchQuery.trim() !== ''"
+                             x-transition.opacity.duration.100ms
+                             class="absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-lg">
+                            <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Menu yang cocok</p>
+                            <ul x-show="navigationItems.some((item) => item.label.toLowerCase().includes(searchQuery.trim().toLowerCase()))">
+                                <template x-for="item in navigationItems.filter((item) => item.label.toLowerCase().includes(searchQuery.trim().toLowerCase())).slice(0, 6)" :key="item.url">
+                                    <li>
+                                        <a :href="item.url"
+                                           @click="searchOpen = false"
+                                           class="flex min-h-11 items-center px-3 text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+                                            <span x-text="item.label"></span>
+                                        </a>
+                                    </li>
+                                </template>
+                            </ul>
+                            <p x-show="!navigationItems.some((item) => item.label.toLowerCase().includes(searchQuery.trim().toLowerCase()))"
+                               role="status"
+                               class="px-3 py-3 text-sm text-slate-600">
+                                Tidak ada menu yang cocok. Coba kata lain.
+                            </p>
+                        </div>
+                    </div>
+
                     <div class="relative shrink-0" @click.outside="profileMenuOpen = false">
                         <button type="button"
                                 @click="profileMenuOpen = !profileMenuOpen"
                                 :aria-expanded="profileMenuOpen.toString()"
                                 aria-label="Buka menu akun"
-                                class="flex min-h-11 items-center gap-2 rounded-lg px-2 transition-colors hover:bg-ems-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-orange motion-reduce:transition-none">
-                            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-ems-sage text-sm font-bold text-ems-forest">
+                                class="flex min-h-11 items-center gap-2 rounded-lg px-2 transition-colors hover:bg-ems-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 motion-reduce:transition-none">
+                            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-ems-forest">
                                 {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                             </span>
                             <span class="hidden max-w-40 text-left sm:block">
@@ -244,7 +310,8 @@
         @endif
     </div>
 
-    <main class="mx-auto w-full max-w-screen-2xl px-4 pb-10 pt-6 sm:px-6 lg:px-8 lg:pt-8">
+    <main class="mx-auto w-full max-w-screen-2xl px-4 pb-10 pt-6 sm:px-6 lg:px-8 lg:pt-8"
+          :aria-busy="navigationLoading.toString()">
         <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">@yield('page-title', 'Enterprise Management System')</h1>
@@ -252,7 +319,7 @@
             </div>
             @if (!request()->routeIs('dashboard') && ($isAdmin || !request()->routeIs('sales.create')))
                 <a href="{{ route('dashboard') }}"
-                   class="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-ems-forest transition hover:border-ems-forest/30 hover:bg-ems-sage active:bg-ems-sage/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ems-orange motion-reduce:transition-none sm:self-auto">
+                   class="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-ems-forest transition hover:border-ems-forest/30 hover:bg-ems-sage active:bg-ems-sage/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 motion-reduce:transition-none sm:self-auto">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7 7-7M3 12h18"/>
                     </svg>
